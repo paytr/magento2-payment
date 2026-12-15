@@ -16,7 +16,6 @@ use Paytr\Transfer\Helper\PaytrHelper;
 use Magento\Sales\Model\Order\Email\Sender\OrderSender;
 use Psr\Log\LoggerInterface;
 
-
 /**
  * Class Webhook
  */
@@ -89,15 +88,13 @@ class Webhook
         curl_setopt($ch, CURLOPT_TIMEOUT, 90);
         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 90);
 
-        $paymentStatus = @curl_exec($ch);
+        $paymentStatus = curl_exec($ch);
 
         if (curl_errno($ch)) {
             $error = 'RESTPTR-' . 'HATA: Curl Hatası: ' . curl_error($ch);
-            curl_close($ch);
             return $error;
         }
 
-        curl_close($ch);
         $paymentStatus = json_decode($paymentStatus, 1);
         if ($paymentStatus['status'] != 'success') {
             return 'RESTPTR-' . 'HATA: Durum sorgu başarısız döndü! Err_no:' . $paymentStatus['err_no'] . " - Err_msg:" . $paymentStatus['err_msg'];
