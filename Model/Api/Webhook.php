@@ -1,6 +1,6 @@
 <?php
 
-namespace Paytr\Transfer\Model\Api;
+namespace Paytr\Payment\Model\Api;
 
 use Exception;
 use Magento\Framework\App\Config\ScopeConfigInterface;
@@ -12,7 +12,7 @@ use Magento\Sales\Model\Order;
 use Magento\Sales\Model\Order\Payment\Transaction;
 use Magento\Sales\Model\Order\Payment\Transaction\Builder as TransactionBuilder;
 use Magento\Sales\Model\OrderFactory;
-use Paytr\Transfer\Helper\PaytrHelper;
+use Paytr\Payment\Helper\PaytrHelper;
 use Magento\Sales\Model\Order\Email\Sender\OrderSender;
 use Psr\Log\LoggerInterface;
 
@@ -21,12 +21,12 @@ use Psr\Log\LoggerInterface;
  */
 class Webhook
 {
-    protected $orderFactory;
-    protected $config;
-    protected $transactionBuilder;
-    protected $transactionRepository;
-    protected $request;
-    protected $paytrHelper;
+    protected OrderFactory $orderFactory;
+    protected ScopeConfigInterface $config;
+    protected TransactionBuilder $transactionBuilder;
+    protected TransactionRepositoryInterface $transactionRepository;
+    protected Request $request;
+    protected PaytrHelper $paytrHelper;
     private $orderSender;
     private $logger;
 
