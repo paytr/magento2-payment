@@ -102,8 +102,8 @@ class Webhook
                 return 'RESTPTR-' . 'HATA: Durum sorgu başarısız döndü! Err_no:' . $paymentStatus['err_no'] . " - Err_msg:" . $paymentStatus['err_msg'];
             }
 
-            $responsePaymentType = $response['payment_type'] = 'card' ? 'KART' :
-                ($response['payment_type'] = 'eft' ? 'EFT' : 'UNKNOWN');
+            $responsePaymentType = $response['payment_type'] == 'card' ? 'KART' :
+                ($response['payment_type'] == 'eft' ? 'EFT' : 'UNKNOWN');
 
             if ($paymentStatus['odeme_tipi'] != $responsePaymentType) {
                 return 'RESTPTR-' . 'HATA: Ödeme tipi uyuşmuyor!';
