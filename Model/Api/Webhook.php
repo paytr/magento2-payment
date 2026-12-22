@@ -205,10 +205,45 @@ class Webhook
      */
     public function addTransactionToOrder($order, $response)
     {
+        if ($order->getState() == Order::STATE_CANCELED) {
+            $merchantId = $this->paytrHelper->getMerchantId();
+            $merchantKey = $this->paytrHelper->getMerchantKey();
+            $merchantSalt = $this->paytrHelper->getMerchantSalt();
+            $merchantOid = $response['merchant_oid'];
+
+            $returnAmount = ((int)$response['payment_amount']) / 100;
+
+            $paytrToken = base64_encode(hash_hmac('sha256', $merchantId . $merchantOid . $returnAmount . $merchantSalt, $merchantKey, true));
+
+            $post_vals = array('merchant_id' => $merchantId,
+                'merchant_oid' => $merchantOid,
+                'return_amount' => $returnAmount,
+                'paytr_token' => $paytrToken);
+
+            $ch = curl_init();
+            curl_setopt($ch, CURLOPT_URL, "https://www.paytr.com/odeme/iade");
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+            curl_setopt($ch, CURLOPT_POST, 1);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $post_vals);
+            curl_setopt($ch, CURLOPT_FRESH_CONNECT, true);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 90);
+            curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 90);
+
+            $result = curl_exec($ch);
+
+            if (curl_errno($ch)) {
+                return 'HATA: Iade isteginde hata:' . curl_error($ch);
+            }
+
+            $result = json_decode($result, 1);
+
+            if ($result['status'] != 'success') {
+                return 'HATA: Iade isteginde hata:' . $result['err_no']." - ".$result['err_msg'];
+            }
+            return 'OK';
+        }
         if ($order->getState()) {
-            if ($order->getState() == Order::STATE_PENDING_PAYMENT ||
-                $order->getState() == Order::STATE_NEW ||
-                $order->getState() == Order::STATE_CANCELED) {
+            if ($order->getState() == Order::STATE_PENDING_PAYMENT || $order->getState() == Order::STATE_NEW) {
                 $order->setState(Order::STATE_PROCESSING, true);
                 $order->setStatus(Order::STATE_PROCESSING);
                 $order->save();
