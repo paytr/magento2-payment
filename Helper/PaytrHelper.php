@@ -94,7 +94,7 @@ class PaytrHelper
      */
     public function getMerchantKey()
     {
-        return $this->config->getValue('payment/paytr_iframe/merchant_key', $this->getScopeInterface()) ?? 'NnYLzPw6CTtoNk5K';
+        return $this->config->getValue('payment/paytr_iframe/merchant_key', $this->getScopeInterface());
     }
 
     /**
